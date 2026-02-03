@@ -39,10 +39,16 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'../public_html/assets',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
-            'throw' => false,
         ],
+//        'public' => [
+//            'driver' => 'local',
+//            'root' => storage_path('app/public'),
+//            'url' => env('APP_URL').'../public_html/assets',
+//            'visibility' => 'public',
+//            'throw' => false,
+//        ],
 
         's3' => [
             'driver' => 's3',
@@ -70,7 +76,11 @@ return [
     */
 
     'links' => [
-        base_path('/../blog.entolrizky.com/assets') => storage_path('app/public'),
+        public_path('storage') => storage_path('app/public'),
     ],
+
+//    'links' => [
+//        base_path('/../blog.entolrizky.com/assets') => storage_path('app/public'),
+//    ],
 
 ];

@@ -3,7 +3,7 @@
         <script src="https://code.jquery.com/jquery-3.6.4.min.js" integrity="sha256-oP6HI9z1XaZNBrJURtCoUT5SUnxFr8s3BzRl+cbzUq8=" crossorigin="anonymous"></script>
     </x-slot>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Create Blog') }}</h2>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Update Blog') }}</h2>
     </x-slot>
 
                 <div class="py-12">
@@ -27,7 +27,7 @@
                                     <input type="hidden" name="user_id" value="{{ $blog->user->id}}">
                                     <input type="hidden" name="old_thumnail" value="{{ $blog->thumnail }}">
                                     <div class="w-full h-[400px]">
-                                        <img id="preview" src="{{ asset('assets/blog/'.$blog->thumnail) }}" alt="Preview Image" class="rounded-lg mx-auto w-auto h-[400px]" style="display:hidden">
+                                        <img id="preview" src="{{ asset('storage/blog/'.$blog->thumnail) }}" alt="Preview Image" class="rounded-lg mx-auto w-auto h-[400px]" style="display:hidden">
                                     </div>
                                     <div class="py-2">
                                         <x-input-label for="thumnail" value="{{ __('Thumnail') }}" />
@@ -72,11 +72,28 @@
                                             <x-input-error :messages="$errors->BlogStoreRequest->get('keyword')" class="mt-2" />
                                             </div>
                                     </div>
-                                    <div class="py-2">
-                                        <x-input-label for="publish_date" value="{{ __('Publish Date') }}" />
-                                        <x-text-input name="publish_date" class="mt-1 w-full" id="publish_date" type="date" autocomplete="publish_date" value="{{ $blog->publish_date }}" />
-                                        <x-input-error :messages="$errors->BlogStoreRequest->get('publish_date')" class="mt-2" />
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="py-2">
+                                            <x-input-label for="publish_date" value="{{ __('Publish Date') }}" />
+                                            <x-text-input name="publish_date" class="mt-1 w-full" id="publish_date" type="date" autocomplete="publish_date" value="{{ $blog->publish_date }}" />
+                                            <x-input-error :messages="$errors->BlogStoreRequest->get('publish_date')" class="mt-2" />
+                                        </div>
+
+                                        <div class="py-2">
+                                            <x-input-label for="author_id" value="Select Author" />
+                                            <select name="author_id" id="author_id" class="block w-full mt-1 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                                <option value="">-- Select an Author --</option>
+                                                @foreach ($authors as $author)
+                                                    <option value="{{ $author->id }}" {{ old('author_id') == $author->id ? 'selected' : '' }}>
+                                                        {{ $author->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            <x-input-error :messages="$errors->BlogStoreRequest->get('author_id')" class="mt-2" />
+                                        </div>
                                     </div>
+
+
                                     <div class="mt-4">
                                         <x-a-button-back href="{{ route('admin.blog.index') }}">Back</x-a-button-back>
                                         <x-primary-button>{{ __('Save') }}</x-primary-button>
@@ -114,7 +131,7 @@
                     ckfinder:{
                         uploadUrl: '{{ route("admin.blog.image_content_upload")."?_token=".csrf_token() }}'
                     },
-					
+
 				} )
                 .catch( error => {
                     console.error( error );

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Project;
 use Illuminate\Http\Request;
 use App\Models\BlogPost;
 
@@ -12,7 +13,7 @@ class FunctionController extends Controller
     {
         $this->middleware(['auth']);
     }
-  
+
     public function upload_image($file,$location,$name)
     {
         $saved_name = $name.'.'.$file->getClientOriginalExtension();
@@ -27,6 +28,12 @@ class FunctionController extends Controller
             return false;
         }
         return true;
+    }
+
+    public function uniqueProjectCheck($uniq) {
+        $check = Project::where('uniq', $uniq)->get();
+
+        return ! count($check) > 0;
     }
     public function remove_special($text)
     {

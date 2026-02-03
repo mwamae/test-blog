@@ -1,230 +1,122 @@
-<x-landing-layout>
-    <x-slot name="title">
-        <title>{{ $blog->title }}</title>
-    </x-slot>
-	<x-slot name="seo_config">
-		<meta name="description" content="{{ $blog->description }}">
-		<meta name="keywords" content="@foreach(json_decode($blog->tag) as $val){{ $val }}, @endforeach{{ $blog->keyword }},{{ strtolower($blog->user->name) }}">
-		<meta name="author" content="{{ $blog->user->name }}" />
-        <meta name="publisher" content="{{ config('app.name', 'Blog with SEO') }}">
+<!-- post.blade.php -->
+@extends('layouts.default')
 
-        <meta property="og:title" content="{{ $blog->title }}"/>
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content="{{ Request::url() }}"/>
-        <meta property="og:image" content="{{ asset('assets/blog/'.$blog->thumnail) }}"/>
-        <meta property="og:image:alt" content="{{ $blog->title }}" />
-        <meta property="og:site_name" content="{{ config('app.name', 'Blog with SEO') }}"/>
-        <meta property="og:description" content="{{ $blog->description }}..."/>
-        <meta property="article:published_time" content="{{ $blog->publish_date }}"/>
-        <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "Article",
-                "@id": "{{ route('blog.detail',$blog->uniq) }}#article",
-                "isPartOf": {
-                  "@id": "{{ route('blog.detail',$blog->uniq) }}"
-                },
-                "author": [
-                  {
-                    "@id": "https://entolrizky.com/"
-                  }
-                ],
-                "headline": "{{ $blog->title }}",
-                "datePublished": "{{ $blog->publish_date }}T03:00:00+00:00",
-                "dateModified": "{{ date('Y-m-d',strtotime($blog->updated_at)) }}T05:07:25+00:00",
-                "mainEntityOfPage": {
-                  "@id": "{{ route('blog.detail',$blog->uniq) }}"
-                },
-                "wordCount": {{ strlen($blog->content) }},
-                "publisher": {
-                  "@id": "https://entolrizky.com/"
-                },
-                "image": {
-                  "@id": "{{ route('blog.detail',$blog->uniq) }}#primaryimage"
-                },
-                "thumbnailUrl": "{{ asset('assets/blog/'.$blog->thumnail) }}",
-                "keywords": [
-@foreach(explode(',',$blog->keyword) as $key => $kw)
-                  "{{ $kw }}"@if($key != array_key_last(explode(',',$blog->keyword))),@endif
-@endforeach
-                ],
-                "inLanguage": "en-US",
-                "video": [
-                  {
-                    "@id": "{{ route('blog.detail',$blog->uniq) }}#video"
-                  }
-                ]
-              },
-              {
-                "@type": "WebPage",
-                "@id": "{{ route('blog.detail',$blog->uniq) }}",
-                "url": "{{ route('blog.detail',$blog->uniq) }}",
-                "name": "{{ $blog->title }}",
-                "isPartOf": {
-                  "@id": "{{ url('/') }}"
-                },
-                "primaryImageOfPage": {
-                  "@id": "{{ route('blog.detail',$blog->uniq) }}#primaryimage"
-                },
-                "image": {
-                  "@id": "{{ route('blog.detail',$blog->uniq) }}#primaryimage"
-                },
-                "thumbnailUrl": "{{ asset('assets/blog/'.$blog->thumnail) }}",
-                "datePublished": "2022-03-21T03:00:00+00:00",
-                "dateModified": "2023-04-13T05:07:25+00:00",
-                "description": "{{ $blog->description }}",
-                "breadcrumb": {
-                  "@id": "{{ route('blog.detail',$blog->uniq) }}#breadcrumb"
-                },
-                "inLanguage": "en-US",
-                "potentialAction": [
-                  {
-                    "@type": "ReadAction",
-                    "target": [
-                      "{{ route('blog.detail',$blog->uniq) }}"
-                    ]
-                  }
-                ]
-              },
-              {
-                "@type": "ImageObject",
-                "inLanguage": "en-US",
-                "@id": "{{ route('blog.detail',$blog->uniq) }}#primaryimage",
-                "url": "{{ asset('assets/blog/'.$blog->thumnail) }}",
-                "contentUrl": "{{ asset('assets/blog/'.$blog->thumnail) }}",
-                "width": 720,
-                "height": 384,
-                "caption": "{{ $blog->title }}"
-              },
-              {
-                "@type": "BreadcrumbList",
-                "@id": "{{ route('blog.detail',$blog->uniq) }}#breadcrumb",
-                "itemListElement": [
-                  {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "Home",
-                    "item": "{{ route('index') }}"
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "Tag",
-                    "item": "{{ route('tag') }}"
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 3,
-                    "name": "Portal",
-                    "item": "https://blog.entolrizky.com/"
-                  },
-@php $no = 4 @endphp
-@foreach($newest as $nw)
-                  {
-                    "@type": "ListItem",
-                    "position": {{ $no++ }},
-                    "name": "{{ $nw->title }}",
-                    "item": "{{ route('blog.detail',$nw->uniq) }}"
-                  }@if($no != 7),@endif
-@endforeach
-                ]
-              },
-              {
-                "@type": "Organization",
-                "@id": "https://entolrizky.com",
-                "name": "Mohammad Entol Rizky",
-                "url": "https://entolrizky.com",
-                "logo": {
-                  "@type": "ImageObject",
-                  "inLanguage": "en-US",
-                  "@id": "{{ url('/') }}#",
-                  "url": "{{ url('/assets/logo/logo.png') }}",
-                  "contentUrl": "{{ url('/assets/logo/logo.png') }}",
-                  "width": 1920,
-                  "height": 1080,
-                  "caption": "{{ config('app.name', 'Blog with SEO') }}"
-                },
-                "image": {
-                  "@id": "{{ url('/') }}#/schema/logo/image/"
-                },
-                "sameAs": [
-                  "https://www.instagram.com/meeerrrm/",
-                  "https://www.facebook.com/MuhammadE.Rizky08/",
-                  "https://github.com/meeerrrm",
-                  "https://www.linkedin.com/in/mohammad-entol-rizky/",
-                  "https://entolrizky.com"
-                ]
-              },
-              {
-                "@type": "Person",
-                "@id": "{{ url('/') }}",
-                "name": "{{ $blog->user->name}}",
-                "image": {
-                  "@type": "ImageObject",
-                  "inLanguage": "en-US",
-                  "@id": "{{ url('/') }}",
-                  "url": "{{ url('/assets/picture/'.$blog->user->profile_picture) }}",
-                  "contentUrl": "{{ url('/assets/picture/'.$blog->user->profile_picture) }}",
-                  "caption": "{{ $blog->user->name}}"
-                },
-                "url": "{{ url('/') }}"
-              }
-            ]
-          }
-        </script>
-    </x-slot>
-        <div class="p-4 py-24" id="header">
-            <div class="max-w-4xl mx-auto px-5 text-center">
-                <div class="w-full md:h-96 bg-slate-900 rounded-2xl overflow-hidden" id="imagePlace">
-                    <img src="{{ asset('assets/blog/'.$blog->thumnail) }}" class="mx-auto h-full" alt="{{ $blog->title }}">
-                </div>
-                <h1 class="text-4xl font-bold uppercase text-sky-700 mt-10">{{ $blog->title }}</h1>
-                <div class="mt-4">
-@foreach(json_decode($blog->tag) as $tag)
-                    <a href="{{ route('tag.detail',$tag) }}" class="bg-sky-700 p-1 px-4 rounded-full text-slate-100 transition-all hover:bg-sky-500 text-sm inline-block mt-1">{{ $tag }}</a>
-@endforeach
-                </div>
-                <article class="text-left mt-8 format lg:format-lg format-red max-w-none" id="mainContent">
-{!! json_decode($blog->content) !!}
-                </article>
-                <div class="text-sky-900 mt-24">
-                    <div class="grid grid-cols-1 md:grid-cols-2">
-                        <div class="flex flex-wrap">
-                            <div class="w-1/3">
-                                <div class="rounded-full w-14 h-14 overflow-hidden mx-auto">
-                                    <img src="{{ asset('assets/picture/'.$blog->user->profile_picture) }}" alt="Profile Picture - {{ $blog->user->name}}" class="h-14">
-                                </div>
-                            </div>
-                            <div class="w-2/3 text-left">
-                                <h3 class="text-sky-800 font-bold">{{ strtoupper($blog->user->name) }}</h3>
-                                <p>Publish at <b>{{ date('d F Y',strtotime($blog->publish_date)) }}</b></p>
-                            </div>
-                        </div>
+@section('content')
+    <article class="prose prose-indigo lg:prose-lg mx-auto">
+        <div class="mb-6">
+            <a href="{{ route('blog.index') }}" class="text-indigo-600 hover:text-indigo-800 flex items-center">
+                <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                Back to all posts
+            </a>
+        </div>
+
+        <header class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">{{ $post->title }}</h1>
+            <div class="flex items-center mt-2 text-gray-500">
+                <span>{{ $post->created_at->format('F j, Y') }}</span>
+                <span class="mx-2">&middot;</span>
+                <span>{{ $post->reading_time }} min read</span>
+                <span class="mx-2">&middot;</span>
+                <span>{{ $post->author->name }}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-3">
+                @foreach($post->tags as $category)
+                    <a href="{{ route('tag.detail', $category->slug) }}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 hover:bg-indigo-200">
+                        {{ $category->name }}
+                    </a>
+                @endforeach
+            </div>
+        </header>
+
+        @if($post->thumnail)
+            <figure class="mb-8">
+                <img class="w-full h-auto rounded-lg object-cover" src="{{ asset('storage/blog/' . $post->thumnail) }}" alt="{{ $post->title }}">
+                @if($post->image_caption)
+                    <figcaption class="text-center text-sm text-gray-500 mt-2">{{ $post->image_caption }}</figcaption>
+                @endif
+            </figure>
+        @endif
+
+        <div class="mb-10">
+            {!! $post->content !!}
+        </div>
+
+        <div class="border-t border-gray-200 pt-8 mt-8">
+            <div class="flex items-center">
+
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-gray-900">{{ $post->author->name }}</p>
+                    <div class="flex space-x-1 text-sm text-gray-500">
+                        <p>{{ $post->author->bio }}</p>
                     </div>
                 </div>
             </div>
         </div>
-    <x-slot name="js">
-        <script src="https://code.jquery.com/jquery-3.6.4.min.js" integrity="sha256-oP6HI9z1XaZNBrJURtCoUT5SUnxFr8s3BzRl+cbzUq8=" crossorigin="anonymous"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/stackoverflow-dark.min.css">
-        <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-        <script src="//cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
 
-        <script>
-          hljs.highlightAll();
-          hljs.initLineNumbersOnLoad();
-        </script>
-        <script>
-          $(document).ready(function(){
-            $('#mainContent').ready(function(){
-              $("pre").addClass("bg-[#1c1b1b]");
-              $(".hljs-ln-numbers").addClass('!pr-4 border-r-2 border-r-gray-600');
-              $(".hljs-ln-code").addClass('!pl-2')
-              $(".hljs-ln").find('tr').addClass('!border-0');
-            });
-          });
-        </script>
-    </x-slot>
-</x-landing-layout>
+        <!-- Related Posts -->
+        @if(count($relatedPosts) > 0)
+            <div class="border-t border-gray-200 pt-8 mt-8">
+                <h2 class="text-xl font-bold mb-4">You might also like</h2>
+                <div class="grid gap-6 md:grid-cols-2">
+                    @foreach($relatedPosts as $relatedPost)
+                        <div class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-all duration-300">
+                            <a href="{{ route('blog.detail',  $relatedPost->uniq) }}" class="block">
+                                <img class="h-40 w-full object-cover" src="{{ asset('storage/blog/' . $relatedPost->thumnail) }}" alt="{{ $relatedPost->title }}">
+                                <div class="p-4">
+                                    <h3 class="font-semibold text-gray-900">{{ $relatedPost->title }}</h3>
+                                    <p class="text-sm text-gray-500 mt-1">{{ $relatedPost->created_at->format('M d, Y') }}</p>
+                                </div>
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+    @endif
+
+    <!-- Comments Section -->
+        <div class="border-t border-gray-200 pt-8 mt-8" x-data="{ commentFormVisible: false, comments: {{ json_encode($post->comments) }} }">
+            <h2 class="text-xl font-bold mb-4">Comments ({{ count($post->comments) }})</h2>
+
+            <button @click="commentFormVisible = !commentFormVisible" class="mb-6 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Add Comment
+            </button>
+
+            <form x-show="commentFormVisible" x-cloak @submit.prevent="comments.push({name: $refs.name.value, content: $refs.content.value, created_at: 'Just now'}); $refs.name.value = ''; $refs.content.value = ''; commentFormVisible = false" class="mb-8 bg-gray-50 p-4 rounded-lg">
+                <div class="mb-4">
+                    <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                    <input type="text" x-ref="name" id="name" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                </div>
+                <div class="mb-4">
+                    <label for="content" class="block text-sm font-medium text-gray-700">Comment</label>
+                    <textarea id="content" x-ref="content" rows="3" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" @click="commentFormVisible = false" class="mr-3 inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Cancel
+                    </button>
+                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Submit
+                    </button>
+                </div>
+            </form>
+
+            <template x-if="comments.length === 0">
+                <p class="text-gray-500 italic">No comments yet. Be the first to share your thoughts!</p>
+            </template>
+
+            <div class="space-y-6">
+                <template x-for="comment in comments" :key="comment.id">
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-medium text-gray-900" x-text="comment.name"></h4>
+                            <span class="text-sm text-gray-500" x-text="comment.created_at"></span>
+                        </div>
+                        <p class="mt-2 text-gray-600" x-text="comment.comment"></p>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </article>
+@endsection

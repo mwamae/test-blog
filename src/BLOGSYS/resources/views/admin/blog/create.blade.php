@@ -30,7 +30,7 @@
                                     <div class="py-2">
                                         <x-input-label for="thumnail" value="{{ __('Thumnail') }}" />
                                         <x-text-input name="thumnail" class="mt-1 w-full" id="thumnail" type="file" autocomplete="thumnail" accept="image/*" onchange="showPreview(event);" />
-                                        <p class="text-gray-600 text-xs italic">Recommanded size 600 x 400 px</p>
+                                        <p class="text-gray-600 text-xs italic">Recommended size 600 x 400 px</p>
                                         <x-input-error :messages="$errors->BlogStoreRequest->get('thumnail')" class="mt-2" />
 
                                     </div>
@@ -70,11 +70,30 @@
                                             <x-input-error :messages="$errors->BlogStoreRequest->get('keyword')" class="mt-2" />
                                             </div>
                                     </div>
-                                    <div class="py-2">
-                                        <x-input-label for="publish_date" value="{{ __('Publish Date') }}" />
-                                        <x-text-input name="publish_date" class="mt-1 w-full" id="publish_date" type="date" autocomplete="publish_date" />
-                                        <x-input-error :messages="$errors->BlogStoreRequest->get('publish_date')" class="mt-2" />
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="py-2">
+                                            <x-input-label for="publish_date" value="{{ __('Publish Date') }}" />
+                                            <x-text-input name="publish_date" class="mt-1 w-full" id="publish_date" type="date" autocomplete="publish_date" />
+                                            <x-input-error :messages="$errors->BlogStoreRequest->get('publish_date')" class="mt-2" />
+                                        </div>
+
+
+
+                                        <div class="py-2">
+                                            <x-input-label for="author_id" value="Select Author" />
+                                            <select name="author_id" id="author_id" class="block w-full mt-1 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                                <option value="">-- Select an Author --</option>
+                                                @foreach ($authors as $author)
+                                                    <option value="{{ $author->id }}" {{ old('author_id') == $author->id ? 'selected' : '' }}>
+                                                        {{ $author->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            <x-input-error :messages="$errors->BlogStoreRequest->get('author_id')" class="mt-2" />
+                                        </div>
                                     </div>
+
                                     <x-a-button-back href="{{ route('admin.blog.index') }}">Back</x-a-button-back>
                                     <x-primary-button>{{ __('Save') }}</x-primary-button>
                                 </form>
@@ -110,7 +129,7 @@
                     ckfinder:{
                         uploadUrl: '{{ route("admin.blog.image_content_upload")."?_token=".csrf_token() }}'
                     },
-					
+
 				} )
                 .catch( error => {
                     console.error( error );

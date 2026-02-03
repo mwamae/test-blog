@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Blog | {{ config('app.name', 'Entol Rizky') }}</title>
+        <title>Blog | {{ config('app.name', 'Dev Journey') }}</title>
         <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/logo/logo.png') }}">
 
 <!-- Fonts -->
@@ -18,7 +18,7 @@
         <link rel="stylesheet" href="{{ asset('build/assets/css/main.css') }}">
 <!-- Scripts -->
         <link rel="stylesheet" href="{{ asset('build/assets/js/main2.js') }}">
-@endif
+        @endif
 @if(isset($additional))
         {{ $additional }}
 @endif
@@ -43,7 +43,7 @@
                 {{ $slot }}
             </main>
         </div>
-        
+
 @if(isset($js))
         {{ $js }}
 @endif

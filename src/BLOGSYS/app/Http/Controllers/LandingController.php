@@ -2,26 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use App\Models\BlogPost;
 use App\Models\BlogViewLog;
 
 class LandingController extends Controller
 {
-    
+
     public function index()
     {
-        $blogs = BlogPost::release()->get();
+        $blogs = BlogPost::release()->take(6)->get();
+        $projects = Project::take(6)->get();
         $tag = $this->get_all_tag();
-        return view('welcome',['blogs'=>$blogs,'tags'=>$tag]);
+
+        return view('index',['posts'=>$blogs,'tags'=>$tag, 'projects' => $projects]);
     }
     public function detail($uniq)
     {
         $blog = BlogPost::release()->where('uniq',$uniq)->first();
-        $newest = BlogPost::release()->paginate(3);
+
+        $newest = BlogPost::release()->paginate(4);
+
         if(isset($blog->title)){
             $this->blog_log($blog->id,request()->ip());
-            return view('blog-detail',['blog'=>$blog,'newest'=>$newest]);
+            return view('blog-detail',['post'=>$blog,'relatedPosts'=>$newest]);
         }
         return abort(404);
     }
@@ -33,8 +39,11 @@ class LandingController extends Controller
 
     public function tag_detail($tag)
     {
-        $blog = $this->get_blog_with_tag($tag);
-        return view('blog-tag-detail',['blogs'=>$blog,'tag'=>$tag]);
+        $blogs = $this->get_blog_with_tag($tag);
+
+        $tag =  Tag::where('slug', $tag)->first();
+
+        return view('blog-tag-detail',['blogs'=> $blogs, 'tag'=> $tag]);
     }
 
     public function get_all_tag()
@@ -51,7 +60,9 @@ class LandingController extends Controller
 
     public function get_blog_with_tag($tag)
     {
-        return BlogPost::release()->where('tag','LIKE','%'.$tag.'%')->get();
+        return BlogPost::release()->latest()->whereHas('tags', function ($query) use($tag) {
+            $query->where('slug', $tag);
+        })->with(['author'])->take(10)->get();
 
     }
     public function sitemap()
@@ -70,5 +81,12 @@ class LandingController extends Controller
         $log->blog_post_id = $blog_id;
         $log->ip_address = $ip_address;
         $log->save();
+    }
+
+    public function projects()
+    {
+        $projects = Project::take(10)->get();
+
+         return view('projects', compact('projects'));
     }
 }

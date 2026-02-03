@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class BlogPost extends Model
 {
     use HasFactory;
-    protected $guarded = []; 
-    
+    protected $guarded = [];
+
     public function user()
     {
         return $this->belongsTo('App\Models\User');
@@ -21,5 +21,20 @@ class BlogPost extends Model
     public static function release()
     {
         return static::where('publish_date','<=',date('Y-m-d'));
+    }
+
+    public function tags()
+    {
+        return $this->hasMany(Tag::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function author()
+    {
+        return $this->belongsTo(Author::class);
     }
 }

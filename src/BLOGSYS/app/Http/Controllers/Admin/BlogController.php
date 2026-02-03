@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\FunctionController;
 
+use App\Models\Author;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,11 +18,14 @@ class BlogController extends FunctionController
     public function index(): View
     {
         $data = BlogPost::get();
+
         return view('admin.blog.index',['data'=>$data]);
     }
     public function create(): View
     {
-        return view('admin.blog.create');
+        $authors = Author::select('id', 'name')->get();
+
+        return view('admin.blog.create', compact('authors'));
     }
     public function store(Request $request): RedirectResponse
     {
@@ -34,8 +38,10 @@ class BlogController extends FunctionController
             'title'=>['required'],
             'description'=>['required'],
             'content'=>['required'],
-            'publish_date'=>['required']
+            'publish_date'=>['required'],
+            'author_id' => ['required']
         ]);
+
         $request->uniq = $this->remove_special($request->uniq);
         if($this->uniq_blog_check($request->uniq) === true){
             $thumnail = $this->upload_image($request->file('thumnail'),'blog',$request->uniq);
@@ -49,18 +55,22 @@ class BlogController extends FunctionController
                 'content'=>json_encode($request->content),
                 'publish_date'=>$request->publish_date,
                 'tag'=> json_encode(explode(" ",$request->tag)),
+                'author_id' => $request->author_id,
+                'reading_time' => $this->readingTime($request->content)
             ]);
             return redirect(route('admin.blog.index'))->with('status','blog-created');
         }
-        
+
         return back()->with('error','Create another Title!');
     }
     public function edit($id): View
     {
         $blog = BlogPost::findOrFail($id);
         $tags = "";
+        $authors = Author::select('id', 'name')->get();
+
         foreach(json_decode($blog->tag) as $tag){ $tags .= $tag.' '; }
-        return view('admin.blog.edit',['blog'=>$blog,'tags'=>$tags]);
+        return view('admin.blog.edit',['blog'=>$blog,'tags'=>$tags, 'authors' => $authors]);
     }
     public function update(Request $request): RedirectResponse
     {
@@ -75,7 +85,8 @@ class BlogController extends FunctionController
             'title'=>['required'],
             'description'=>['required'],
             'content'=>['required'],
-            'publish_date'=>['required']
+            'publish_date'=>['required'],
+            'author_id' => ['required']
         ]);
         $request->uniq = $this->remove_special($request->uniq);
         $thumnail = $request->old_thumnail;
@@ -92,6 +103,8 @@ class BlogController extends FunctionController
             'content'=>json_encode($request->content),
             'publish_date'=>$request->publish_date,
             'tag'=> json_encode(explode(" ",strtolower($request->tag))),
+            'author_id' => $request->author_id,
+            'reading_time' => $this->readingTime($request->content)
         ]);
         return redirect(route('admin.blog.index'))->with('status','blog-updated');
     }
@@ -102,7 +115,14 @@ class BlogController extends FunctionController
             return redirect(route('admin.blog.index'))->with('status','blog-deleted');
         }
         return redirect(route('admin.blog.index'))->with('status','blog-unsuccess-delete');
-        
+
+    }
+
+
+    private function readingTime($content, $wordsPerMinute = 250)
+    {
+        $wordCount = str_word_count(strip_tags($content)); // Remove HTML and count words
+        return ceil($wordCount / $wordsPerMinute); // Round up time
     }
 
 
